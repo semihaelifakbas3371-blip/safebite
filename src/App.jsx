@@ -19,10 +19,10 @@ function App() {
           </Routes>
         </main>
 
-        <nav className="bottom-nav">
-          <NavLink to="/profile">👤 Profil</NavLink>
-          <NavLink to="/">📷 Tara</NavLink>
-          <NavLink to="/add">➕ Ekle</NavLink>
+              <nav className="bottom-nav">
+          <NavLink to="/profile">👤 Profile</NavLink>
+          <NavLink to="/">📷 Scan</NavLink>
+          <NavLink to="/add">➕ Add</NavLink>
         </nav>
 
       </div>

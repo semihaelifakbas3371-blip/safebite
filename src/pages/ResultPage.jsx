@@ -1,8 +1,8 @@
 function ResultPage() {
   return (
     <div className="page">
-      <h1>Sonuç</h1>
-      <p>Bu sayfayı Kişi 2 yapacak.</p>
+      <h1>Result</h1>
+      <p>Person 2 will build this page.</p>
     </div>
   );
 }

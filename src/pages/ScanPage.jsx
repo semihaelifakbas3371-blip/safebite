@@ -1,8 +1,8 @@
 function ScanPage() {
   return (
     <div className="page">
-      <h1>Ürün Tara</h1>
-      <p>Bu sayfayı Kişi 2 yapacak.</p>
+      <h1>Scan Product</h1>
+      <p>Person 2 will build this page.</p>
     </div>
   );
 }
