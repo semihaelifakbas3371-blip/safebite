@@ -2,65 +2,43 @@ import { useEffect, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { useNavigate } from "react-router-dom";
 
-// This page lets the user scan a barcode with the camera,
-// or type the barcode number by hand.
 function ScanPage() {
   const navigate = useNavigate();
 
-  // The number the user types in the manual input box
+  // Text the user types in the box
   const [manualCode, setManualCode] = useState("");
 
-  // A short message for the user (camera problem or input problem)
+  // Message shown to the user (error or info)
   const [message, setMessage] = useState("");
 
-  // Start the camera when the page opens
+  // This runs once when the page opens: it starts the camera
   useEffect(() => {
     const scanner = new Html5Qrcode("reader");
-    let alreadyFound = false;
 
-    // Called by the scanner every time it reads a barcode
-    function handleScanSuccess(decodedText) {
-      // Ignore extra reads of the same barcode
-      if (alreadyFound) {
-        return;
-      }
-      alreadyFound = true;
-      navigate(`/result/${decodedText}`);
-    }
-
-    // Called many times per second when no barcode is in view.
-    // We do nothing here.
-    function handleScanError() {}
-
-    // Ask the browser for the camera (back camera first)
-    const startPromise = scanner
+    scanner
       .start(
-        { facingMode: "environment" },
+        { facingMode: "environment" }, // back camera
         { fps: 10, qrbox: { width: 250, height: 150 } },
-        handleScanSuccess,
-        handleScanError
+        // This runs when a barcode is read
+        (barcode) => {
+          navigate("/result/" + barcode);
+        },
+        // This runs all the time when no barcode is seen. We ignore it.
+        () => {}
       )
       .catch(() => {
-        // The camera could not start (no permission, no camera, or not HTTPS)
-        setMessage("Camera could not start. You can type the barcode below.");
+        setMessage("Camera could not start. Type the barcode below.");
       });
 
-    // Cleanup: when the user leaves this page, stop the camera
+    // This runs when the user leaves the page: it stops the camera
     return () => {
-      startPromise
-        .then(() => {
-          if (scanner.isScanning) {
-            return scanner.stop();
-          }
-        })
-        .catch(() => {});
+      scanner.stop().catch(() => {});
     };
   }, [navigate]);
 
-  // Runs when the user presses the "Search" button
-  function handleManualSubmit(event) {
-    // Stop the browser from reloading the page
-    event.preventDefault();
+  // This runs when the user presses the Search button
+  function handleSearch(event) {
+    event.preventDefault(); // stop the page from reloading
 
     const code = manualCode.trim();
 
@@ -69,13 +47,13 @@ function ScanPage() {
       return;
     }
 
-    // A barcode contains only digits
-    if (!/^\d+$/.test(code)) {
+    // isNaN checks if the text is NOT a number
+    if (isNaN(code)) {
       setMessage("A barcode should contain only numbers.");
       return;
     }
 
-    navigate(`/result/${code}`);
+    navigate("/result/" + code);
   }
 
   return (
@@ -85,26 +63,20 @@ function ScanPage() {
         Point the camera at the barcode, or type the number below.
       </p>
 
-      {/* The camera preview is drawn inside this box */}
-      <div
-        id="reader"
-        className="w-full rounded-2xl overflow-hidden bg-white shadow-sm mb-4"
-      ></div>
+      {/* The camera picture appears inside this box */}
+      <div id="reader" className="w-full rounded-2xl overflow-hidden bg-white shadow-sm mb-4"></div>
 
-      {/* Error or info message */}
       {message !== "" && (
         <p className="text-red-600 font-semibold mb-4">{message}</p>
       )}
 
-      {/* Manual barcode input */}
       <div className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
-        <form onSubmit={handleManualSubmit}>
+        <form onSubmit={handleSearch}>
           <label className="block text-gray-700 font-semibold mb-2">
             Barcode number
           </label>
           <input
             type="text"
-            inputMode="numeric"
             placeholder="Example: 3017620422003"
             value={manualCode}
             onChange={(event) => setManualCode(event.target.value)}
