@@ -1,8 +1,8 @@
 function AddProductPage() {
   return (
-    <div className="page">
-      <h1>Add Product</h1>
-      <p>Person 3 will build this page.</p>
+    <div>
+      <h1 className="text-3xl font-bold mb-2">Add Product</h1>
+      <p className="text-gray-500">Person 3 will build this page.</p>
     </div>
   );
 }

@@ -77,18 +77,19 @@ function ProfilePage() {
   }
 
   return (
-    <div className="page">
-      <h1>My Profile</h1>
-      <p className="subtitle">
+    <div>
+      <h1 className="text-3xl font-bold mb-2">My Profile</h1>
+      <p className="text-gray-500 mb-6 leading-relaxed">
         What are you sensitive to? We'll check products based on your choices.
       </p>
 
-      <section className="card">
-        <h2>🥛 Allergies & intolerances</h2>
+      <section className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+        <h2 className="text-lg font-semibold mb-3">🥛 Allergies & intolerances</h2>
         {ALLERGEN_OPTIONS.map((name) => (
-          <label key={name} className="option">
+          <label key={name} className="flex items-center gap-3 py-2 cursor-pointer">
             <input
               type="checkbox"
+              className="w-5 h-5 accent-green-700"
               checked={profile.allergens.includes(name)}
               onChange={() => toggleAllergen(name)}
             />
@@ -97,11 +98,12 @@ function ProfilePage() {
         ))}
       </section>
 
-      <section className="card">
-        <h2>🕌 Religious preferences</h2>
-        <label className="option">
+      <section className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
+        <h2 className="text-lg font-semibold mb-3">🕌 Religious preferences</h2>
+        <label className="flex items-center gap-3 py-2 cursor-pointer">
           <input
             type="checkbox"
+            className="w-5 h-5 accent-green-700"
             checked={profile.halal}
             onChange={toggleHalal}
           />
@@ -109,35 +111,54 @@ function ProfilePage() {
         </label>
       </section>
 
-      <section className="card">
-        <h2>✏️ Other ingredients</h2>
-        <p className="hint">Is there an ingredient you avoid that isn't listed?</p>
+      <section className="bg-white rounded-2xl p-5 mb-6 shadow-sm">
+        <h2 className="text-lg font-semibold mb-1">✏️ Other ingredients</h2>
+        <p className="text-sm text-gray-400 mb-3">
+          Is there an ingredient you avoid that isn't listed?
+        </p>
 
-        <div className="add-row">
+        <div className="flex gap-2">
           <input
             type="text"
             placeholder="e.g. palm oil"
+            className="flex-1 px-3 py-2.5 border border-gray-300 rounded-xl"
             value={newItem}
             onChange={(e) => setNewItem(e.target.value)}
           />
-          <button onClick={addCustomItem}>Add</button>
+          <button
+            className="px-4 py-2.5 rounded-xl bg-green-700 text-white cursor-pointer hover:bg-green-800"
+            onClick={addCustomItem}
+          >
+            Add
+          </button>
         </div>
 
-        <ul className="tag-list">
+        <ul className="flex flex-wrap gap-2 mt-3">
           {profile.customItems.map((item) => (
-            <li key={item} className="tag">
+            <li
+              key={item}
+              className="flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm"
+            >
               {item}
-              <button onClick={() => removeCustomItem(item)}>✕</button>
+              <button
+                className="text-xs cursor-pointer"
+                onClick={() => removeCustomItem(item)}
+              >
+                ✕
+              </button>
             </li>
           ))}
         </ul>
       </section>
 
-      <button className="save-button" onClick={saveProfile}>
+      <button
+        className="w-full py-3.5 rounded-2xl bg-green-700 text-white text-lg font-bold cursor-pointer hover:bg-green-800"
+        onClick={saveProfile}
+      >
         Save Profile
       </button>
 
-      {message && <p className="message">{message}</p>}
+      {message && <p className="text-center mt-3 text-green-700">{message}</p>}
     </div>
   );
 }
