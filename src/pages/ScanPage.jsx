@@ -1,10 +1,4 @@
-function ScanPage() {
-  return (
-    <div className="page">
-      <h1>Scan Product</h1>
-      <p>Person 2 will build this page.</p>
+    <div>
+      <h1 className="text-3xl font-bold mb-2">Scan Product</h1>
+      <p className="text-gray-500">Person 2 will build this page.</p>
     </div>
-  );
-}
-
-export default ScanPage;
