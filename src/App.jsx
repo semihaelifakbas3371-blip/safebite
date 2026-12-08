@@ -24,6 +24,7 @@ function App() {
           <NavLink to="/">📷 Scan</NavLink>
           <NavLink to="/add">➕ Add</NavLink>
         </nav>
+      
 
       </div>
     </BrowserRouter>
