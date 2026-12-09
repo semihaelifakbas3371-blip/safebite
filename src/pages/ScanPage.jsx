@@ -11,7 +11,7 @@ function ScanPage() {
   // Message shown to the user (error or info)
   const [message, setMessage] = useState("");
 
-  // This runs once when the page opens: it starts the camera
+  // This runs when the page opens: it starts the camera
   useEffect(() => {
     const scanner = new Html5Qrcode("reader");
 
@@ -30,9 +30,16 @@ function ScanPage() {
         setMessage("Camera could not start. Type the barcode below.");
       });
 
-    // This runs when the user leaves the page: it stops the camera
+    // This runs when the user leaves the page: it stops the camera.
+    // We only stop it if it is really running, and we ignore errors.
     return () => {
-      scanner.stop().catch(() => {});
+      try {
+        if (scanner.isScanning) {
+          scanner.stop().catch(() => {});
+        }
+      } catch (error) {
+        // The camera was not running, so there is nothing to stop
+      }
     };
   }, [navigate]);
 
