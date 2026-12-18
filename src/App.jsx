@@ -17,6 +17,17 @@ function App() {
     <BrowserRouter>
       <div className="min-h-screen bg-[#f7f5f0] text-gray-900">
 
+        <header className="sticky top-0 z-10 bg-[#f7f5f0] border-b border-gray-200">
+          <div className="max-w-md mx-auto px-5 py-3 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-green-700 flex items-center justify-center text-xl shadow-sm">
+              🛡️
+            </div>
+            <span className="text-2xl font-bold">
+              Safe<span className="text-green-700">Bite</span>
+            </span>
+          </div>
+        </header>
+
         <main className="max-w-md mx-auto px-5 pt-6 pb-28">
           <Routes>
             <Route path="/" element={<ScanPage />} />
