@@ -18,10 +18,9 @@ function App() {
     <BrowserRouter>
       <div className="min-h-screen bg-page text-gray-900">
 
-        <header className="sticky top-0 z-10 bg-page border-b border-brand-light">
-          <div className="max-w-md mx-auto px-5 py-3 flex items-center gap-3">
-            <img src={logo} alt="SafeBite logo" className="w-11 h-11" />
-            <span className="text-2xl font-bold text-brand-dark">SafeBite</span>
+        <header className="sticky top-0 z-10 bg-brand-dark shadow-md">
+          <div className="max-w-md mx-auto px-5 py-3 flex justify-center">
+            <img src={logo} alt="SafeBite logo" className="w-16 h-16" />
           </div>
         </header>
 
