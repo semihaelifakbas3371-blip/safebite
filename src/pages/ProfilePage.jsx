@@ -89,7 +89,7 @@ function ProfilePage() {
           <label key={name} className="flex items-center gap-3 py-2 cursor-pointer">
             <input
               type="checkbox"
-              className="w-5 h-5 accent-green-700"
+              className="w-5 h-5 accent-brand-dark"
               checked={profile.allergens.includes(name)}
               onChange={() => toggleAllergen(name)}
             />
@@ -103,7 +103,7 @@ function ProfilePage() {
         <label className="flex items-center gap-3 py-2 cursor-pointer">
           <input
             type="checkbox"
-            className="w-5 h-5 accent-green-700"
+            className="w-5 h-5 accent-brand-dark"
             checked={profile.halal}
             onChange={toggleHalal}
           />
@@ -121,12 +121,12 @@ function ProfilePage() {
           <input
             type="text"
             placeholder="e.g. palm oil"
-            className="flex-1 px-3 py-2.5 border border-gray-300 rounded-xl"
+            className="flex-1 px-3 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-brand-dark"
             value={newItem}
             onChange={(e) => setNewItem(e.target.value)}
           />
           <button
-            className="px-4 py-2.5 rounded-xl bg-green-700 text-white cursor-pointer hover:bg-green-800"
+            className="px-4 py-2.5 rounded-xl bg-brand-dark text-white cursor-pointer hover:bg-brand-darker"
             onClick={addCustomItem}
           >
             Add
@@ -137,7 +137,7 @@ function ProfilePage() {
           {profile.customItems.map((item) => (
             <li
               key={item}
-              className="flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm"
+              className="flex items-center gap-1.5 bg-brand-light text-brand-dark px-3 py-1.5 rounded-full text-sm"
             >
               {item}
               <button
@@ -152,13 +152,13 @@ function ProfilePage() {
       </section>
 
       <button
-        className="w-full py-3.5 rounded-2xl bg-green-700 text-white text-lg font-bold cursor-pointer hover:bg-green-800"
+        className="w-full py-3.5 rounded-2xl bg-brand-dark text-white text-lg font-bold cursor-pointer hover:bg-brand-darker"
         onClick={saveProfile}
       >
         Save Profile
       </button>
 
-      {message && <p className="text-center mt-3 text-green-700">{message}</p>}
+      {message && <p className="text-center mt-3 text-brand-dark">{message}</p>}
     </div>
   );
 }

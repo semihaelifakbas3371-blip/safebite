@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+/* SafeBite color palette (taken from the logo) */
+@theme {
+  --color-brand: #8BBBC9;
+  --color-brand-dark: #3F7285;
+  --color-brand-darker: #2F5A6A;
+  --color-brand-light: #E3EFF3;
+  --color-cream: #E6EEE5;
+  --color-page: #F5F8F9;
+}
