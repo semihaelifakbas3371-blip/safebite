@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Licensed files we can't share publicly (each person downloads them)
+# Funky Bird font: personal use only - https://www.mansgreback.com/funky-bird
+src/assets/fonts/
+# Avatar illustrations by rono_koko (rednote)
+src/assets/avatars/

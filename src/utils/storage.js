@@ -1,20 +1,75 @@
-const PROFILE_KEY = "safebite_profile";
+const PROFILES_KEY = "safebite_profiles";
+const ACTIVE_PROFILE_KEY = "safebite_active_profile";
 const PRODUCTS_KEY = "safebite_products";
 
-const DEFAULT_PROFILE = { allergies: [], halal: false, custom: "" };
-
 // ---- PROFİL (Kişi 1 kullanır) ----
-export function getProfile() {
+
+// Returns the list of all saved profiles
+export function getProfiles() {
   try {
-    const data = localStorage.getItem(PROFILE_KEY);
-    return data ? JSON.parse(data) : DEFAULT_PROFILE;
+    const data = localStorage.getItem(PROFILES_KEY);
+    return data ? JSON.parse(data) : [];
   } catch {
-    return DEFAULT_PROFILE;
+    return [];
   }
 }
 
+// Saves the whole list of profiles
+export function saveProfiles(profiles) {
+  localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+}
+
+// Returns true if at least one profile was created
+export function hasProfile() {
+  return getProfiles().length > 0;
+}
+
+// Remembers which profile is selected right now
+export function setActiveProfileId(id) {
+  localStorage.setItem(ACTIVE_PROFILE_KEY, id);
+}
+
+// Returns the selected profile (or null if there is no profile yet)
+// checkProduct(product, getProfile()) can use this directly
+export function getProfile() {
+  const profiles = getProfiles();
+
+  if (profiles.length === 0) {
+    return null;
+  }
+
+  const activeId = localStorage.getItem(ACTIVE_PROFILE_KEY);
+  const found = profiles.find((profile) => profile.id === activeId);
+
+  if (found) {
+    return found;
+  }
+  return profiles[0];
+}
+
+// Adds a new profile, or updates it if it already exists
 export function saveProfile(profile) {
-  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  const profiles = getProfiles();
+  const index = profiles.findIndex((item) => item.id === profile.id);
+
+  if (index === -1) {
+    profiles.push(profile);
+  } else {
+    profiles[index] = profile;
+  }
+
+  saveProfiles(profiles);
+}
+
+// Deletes a profile
+export function deleteProfile(id) {
+  const profiles = getProfiles().filter((profile) => profile.id !== id);
+  saveProfiles(profiles);
+
+  // If the deleted profile was selected, select the first one instead
+  if (localStorage.getItem(ACTIVE_PROFILE_KEY) === id && profiles.length > 0) {
+    setActiveProfileId(profiles[0].id);
+  }
 }
 
 // ---- ÜRÜNLER (Kişi 2 ve sen kullanır) ----

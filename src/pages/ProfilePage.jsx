@@ -1,164 +1,219 @@
 import { useState } from "react";
+import Modal from "../components/Modal";
+import ProfileForm from "../components/ProfileForm";
+import Avatar from "../components/Avatar";
+import {
+  getProfiles,
+  getProfile,
+  saveProfile,
+  setActiveProfileId,
+  deleteProfile,
+} from "../utils/storage";
 
-// List of allergens the user can choose from
-const ALLERGEN_OPTIONS = [
-  "Lactose",
-  "Gluten",
-  "Peanuts",
-  "Eggs",
-  "Soy",
-  "Sesame",
-  "Fish",
-  "Shellfish",
-];
+// Returns the id of the selected profile, or null if there is none
+function loadActiveId() {
+  const profile = getProfile();
 
-// Reads the saved profile from localStorage when the page opens
-function loadProfile() {
-  const saved = localStorage.getItem("profile");
-
-  if (saved) {
-    return JSON.parse(saved);
+  if (profile) {
+    return profile.id;
   }
+  return null;
+}
 
-  // If nothing is saved yet, start with an empty profile
-  return { allergens: [], halal: false, customItems: [] };
+// Makes an empty profile ("Me" for the first one, "Child" for extra ones)
+function makeEmptyProfile(isFirst) {
+  return {
+    id: "",
+    name: "",
+    avatar: isFirst ? "cheesecake" : "star",
+    relation: isFirst ? "Me" : "My child",
+    allergens: [],
+    intolerances: [],
+    halal: false,
+    customItems: [],
+    customIntolerances: [],
+  };
+}
+
+// "Never eat" list of a profile: allergies + custom "never eat" ingredients
+function getNeverEat(profile) {
+  return [...profile.allergens, ...profile.customItems];
+}
+
+// "Intolerance" list of a profile (old profiles may not have these lists)
+function getIntolerances(profile) {
+  return [...(profile.intolerances || []), ...(profile.customIntolerances || [])];
+}
+
+// One small line on the profile card (title + tags)
+function CardRow({ title, items, strong }) {
+  return (
+    <div className="flex items-start gap-2">
+      <p className="font-funky text-sm text-brand-dark w-20 shrink-0">{title}</p>
+      <div className="flex flex-wrap gap-1">
+        {items.length === 0 && <span className="text-xs text-gray-400">—</span>}
+        {items.map((item) => (
+          <span
+            key={item}
+            className={
+              "px-2 py-0.5 rounded-full text-xs " +
+              (strong ? "bg-brand-dark text-white" : "bg-brand-light text-brand-dark")
+            }
+          >
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function ProfilePage() {
-  const [profile, setProfile] = useState(loadProfile);
-  const [newItem, setNewItem] = useState("");
-  const [message, setMessage] = useState("");
+  const [profiles, setProfiles] = useState(getProfiles);
+  const [activeId, setActiveId] = useState(loadActiveId);
 
-  // When an allergen checkbox is clicked: remove it if selected, add it if not
-  function toggleAllergen(name) {
-    let newList;
+  // The profile shown in the window (null = window is closed)
+  const [editingProfile, setEditingProfile] = useState(null);
 
-    if (profile.allergens.includes(name)) {
-      newList = profile.allergens.filter((item) => item !== name);
-    } else {
-      newList = [...profile.allergens, name];
+  const isFirstProfile = profiles.length === 0;
+
+  // Opens the window with an empty profile
+  function openCreate() {
+    setEditingProfile(makeEmptyProfile(isFirstProfile));
+  }
+
+  // Opens the window with an existing profile
+  function openEdit(profile) {
+    setEditingProfile(profile);
+  }
+
+  // Closes the window
+  function closeWindow() {
+    setEditingProfile(null);
+  }
+
+  // Saves the profile from the window, then closes it
+  function handleSave(profile) {
+    let savedProfile = profile;
+
+    // A new profile doesn't have an id yet, so give it one and select it
+    if (profile.id === "") {
+      savedProfile = { ...profile, id: Date.now().toString() };
+      setActiveProfileId(savedProfile.id);
+      setActiveId(savedProfile.id);
     }
 
-    setProfile({ ...profile, allergens: newList });
-    setMessage("");
+    saveProfile(savedProfile);
+    setProfiles(getProfiles());
+    closeWindow();
   }
 
-  // When the halal checkbox is clicked: switch between true and false
-  function toggleHalal() {
-    setProfile({ ...profile, halal: !profile.halal });
-    setMessage("");
+  // Selects another profile
+  function switchProfile(id) {
+    setActiveProfileId(id);
+    setActiveId(id);
   }
 
-  // Adds the text from the input box to the custom items list
-  function addCustomItem() {
-    const text = newItem.trim().toLowerCase();
-
-    // Don't add it if it's empty or already in the list
-    if (text === "" || profile.customItems.includes(text)) {
-      return;
-    }
-
-    setProfile({ ...profile, customItems: [...profile.customItems, text] });
-    setNewItem("");
-    setMessage("");
-  }
-
-  // Removes a custom item from the list
-  function removeCustomItem(name) {
-    const newList = profile.customItems.filter((item) => item !== name);
-    setProfile({ ...profile, customItems: newList });
-    setMessage("");
-  }
-
-  // Saves the profile to localStorage
-  function saveProfile() {
-    localStorage.setItem("profile", JSON.stringify(profile));
-    setMessage("Your profile has been saved ✅");
+  // Deletes a profile (the user's own "Me" profile can't be deleted)
+  function removeProfile(id) {
+    deleteProfile(id);
+    setProfiles(getProfiles());
+    setActiveId(loadActiveId());
   }
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-2">My Profile</h1>
-      <p className="text-gray-500 mb-6 leading-relaxed">
-        What are you sensitive to? We'll check products based on your choices.
-      </p>
+      <h1 className="font-funky text-4xl text-brand-dark mb-6">Profiles</h1>
 
-      <section className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
-        <h2 className="text-lg font-semibold mb-3">🥛 Allergies & intolerances</h2>
-        {ALLERGEN_OPTIONS.map((name) => (
-          <label key={name} className="flex items-center gap-3 py-2 cursor-pointer">
-            <input
-              type="checkbox"
-              className="w-5 h-5 accent-green-700"
-              checked={profile.allergens.includes(name)}
-              onChange={() => toggleAllergen(name)}
-            />
-            {name}
-          </label>
-        ))}
-      </section>
-
-      <section className="bg-white rounded-2xl p-5 mb-4 shadow-sm">
-        <h2 className="text-lg font-semibold mb-3">🕌 Religious preferences</h2>
-        <label className="flex items-center gap-3 py-2 cursor-pointer">
-          <input
-            type="checkbox"
-            className="w-5 h-5 accent-green-700"
-            checked={profile.halal}
-            onChange={toggleHalal}
-          />
-          Halal products only
-        </label>
-      </section>
-
-      <section className="bg-white rounded-2xl p-5 mb-6 shadow-sm">
-        <h2 className="text-lg font-semibold mb-1">✏️ Other ingredients</h2>
-        <p className="text-sm text-gray-400 mb-3">
-          Is there an ingredient you avoid that isn't listed?
-        </p>
-
-        <div className="flex gap-2">
-          <input
-            type="text"
-            placeholder="e.g. palm oil"
-            className="flex-1 px-3 py-2.5 border border-gray-300 rounded-xl"
-            value={newItem}
-            onChange={(e) => setNewItem(e.target.value)}
-          />
+      {isFirstProfile && (
+        <div className="bg-white rounded-2xl border border-brand p-8 text-center">
+          <p className="text-5xl mb-3">🍪</p>
+          <p className="font-funky text-2xl text-brand-dark mb-1">No profile yet</p>
+          <p className="text-sm text-gray-400 mb-5">
+            Create your profile so we know what you avoid.
+          </p>
           <button
-            className="px-4 py-2.5 rounded-xl bg-green-700 text-white cursor-pointer hover:bg-green-800"
-            onClick={addCustomItem}
+            className="font-funky text-lg px-6 py-3 rounded-2xl bg-brand-dark text-white cursor-pointer hover:bg-brand-darker"
+            onClick={openCreate}
           >
-            Add
+            + Create profile
           </button>
         </div>
+      )}
 
-        <ul className="flex flex-wrap gap-2 mt-3">
-          {profile.customItems.map((item) => (
-            <li
-              key={item}
-              className="flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm"
-            >
-              {item}
-              <button
-                className="text-xs cursor-pointer"
-                onClick={() => removeCustomItem(item)}
-              >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <ul className="flex flex-col gap-3">
+        {profiles.map((profile) => (
+          <li
+            key={profile.id}
+            className={
+              "bg-white rounded-2xl p-4 cursor-pointer transition-all border " +
+              (profile.id === activeId ? "border-brand-dark shadow-md" : "border-brand-light")
+            }
+            onClick={() => switchProfile(profile.id)}
+          >
+            <div className="flex items-center gap-4">
+              <Avatar avatarId={profile.avatar} size="md" />
 
-      <button
-        className="w-full py-3.5 rounded-2xl bg-green-700 text-white text-lg font-bold cursor-pointer hover:bg-green-800"
-        onClick={saveProfile}
-      >
-        Save Profile
-      </button>
+              <div className="flex-1 min-w-0">
+                <p className="font-funky text-2xl text-brand-dark">{profile.name}</p>
+                <span className="font-funky text-sm text-gray-400">{profile.relation}</span>
+              </div>
 
-      {message && <p className="text-center mt-3 text-green-700">{message}</p>}
+              <div className="flex flex-col gap-1">
+                <button
+                  className="text-sm text-brand-dark cursor-pointer hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEdit(profile);
+                  }}
+                >
+                  Edit
+                </button>
+                {profile.relation !== "Me" && (
+                  <button
+                    className="text-sm text-gray-400 cursor-pointer hover:text-red-500"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeProfile(profile.id);
+                    }}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5 mt-3 pt-3 border-t border-brand-light">
+              <CardRow title="Never eat" items={getNeverEat(profile)} strong={true} />
+              <CardRow title="Intolerance" items={getIntolerances(profile)} strong={false} />
+              <CardRow title="Halal" items={profile.halal ? ["Halal only"] : []} strong={false} />
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {!isFirstProfile && (
+        <button
+          className="font-funky text-lg w-full mt-4 py-3 rounded-2xl border-2 border-dashed border-brand text-brand-dark cursor-pointer hover:bg-brand-light"
+          onClick={openCreate}
+        >
+          + Add profile (child, family, friend)
+        </button>
+      )}
+
+      {editingProfile && (
+        <Modal
+          title={editingProfile.id === "" ? "Create profile" : "edit profile"}
+          onClose={closeWindow}
+        >
+          <ProfileForm
+            startProfile={editingProfile}
+            askRelation={editingProfile.relation !== "Me"}
+            buttonText="Save"
+            onSave={handleSave}
+          />
+        </Modal>
+      )}
     </div>
   );
 }

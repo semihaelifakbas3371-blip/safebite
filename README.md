@@ -14,3 +14,12 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## Fonts & avatar drawings (not on GitHub)
+
+Some files have licenses that don't allow sharing them publicly, so they are in `.gitignore`.
+The app still works without them (it uses a normal font and only the emoji avatars).
+
+- **Funky Bird font:** download the free personal-use version from https://www.mansgreback.com/funky-bird
+  and put the `.otf` file at `src/assets/fonts/FunkyBird.otf`
+- **Avatar drawings (by rono_koko):** ask Elif for the `src/assets/avatars/` folder
