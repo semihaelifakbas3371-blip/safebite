@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Funky Bird font (personal use only - from mansgreback.com) */
+@font-face {
+  font-family: "Funky Bird";
+  src: url("./assets/fonts/FunkyBird.otf") format("opentype");
+  font-display: swap;
+}
+
 /* SafeBite color palette (taken from the logo) */
 @theme {
   --color-brand: #8BBBC9;
@@ -8,4 +15,12 @@
   --color-brand-light: #E3EFF3;
   --color-cream: #E6EEE5;
   --color-page: #E6EEE5;
+  --color-header: #69A4BA;
+  --color-ink: #53869A;
+
+  /* Use it with the class "font-funky" */
+  --font-funky: "Funky Bird", sans-serif;
+
+  /* Makes Funky Bird the font of the whole app */
+  --font-sans: "Funky Bird", sans-serif;
 }

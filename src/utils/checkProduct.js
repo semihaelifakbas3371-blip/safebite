@@ -80,19 +80,28 @@ function findWord(text, words) {
 }
 
 // Compares a product's ingredients with the user's profile.
-// Returns { isSafe: true/false, problems: [ { reason, word } ] }
+// Returns { isSafe: true/false, problems: [ { reason, word } ], warnings: [ { reason, word } ] }
+// problems = allergies, halal, custom items (not safe)
+// warnings = intolerances (lighter, the product can still be "safe")
 function checkProduct(product, profile) {
   const problems = [];
+  const warnings = [];
 
   // If we don't know the ingredients, we can't say the product is safe
   if (!product || !product.ingredients) {
     problems.push({ reason: "No ingredient information", word: "" });
-    return { isSafe: false, problems: problems };
+    return { isSafe: false, problems: problems, warnings: warnings };
   }
 
   // If the user hasn't created a profile yet, use an empty one
   if (!profile) {
-    profile = { allergens: [], halal: false, customItems: [] };
+    profile = {
+      allergens: [],
+      intolerances: [],
+      halal: false,
+      customItems: [],
+      customIntolerances: [],
+    };
   }
 
   const text = normalizeText(product.ingredients);
@@ -110,7 +119,22 @@ function checkProduct(product, profile) {
     }
   }
 
-  // 2. Check halal, only if the user wants halal products
+  // 2. Check each intolerance (old profiles may not have this list)
+  const intolerances = profile.intolerances || [];
+
+  for (const intolerance of intolerances) {
+    const keywords = ALLERGEN_KEYWORDS[intolerance];
+
+    if (keywords) {
+      const foundWord = findWord(text, keywords);
+
+      if (foundWord) {
+        warnings.push({ reason: intolerance + " (intolerance)", word: foundWord });
+      }
+    }
+  }
+
+  // 3. Check halal, only if the user wants halal products
   if (profile.halal) {
     const foundWord = findWord(text, HALAL_KEYWORDS);
 
@@ -119,15 +143,24 @@ function checkProduct(product, profile) {
     }
   }
 
-  // 3. Check the custom ingredients the user added
+  // 4. Check the custom ingredients the user added
   for (const item of profile.customItems) {
     if (text.includes(normalizeText(item))) {
       problems.push({ reason: "Your custom ingredient", word: item });
     }
   }
 
+  // 5. Check the custom intolerances the user added (only a warning)
+  const customIntolerances = profile.customIntolerances || [];
+
+  for (const item of customIntolerances) {
+    if (text.includes(normalizeText(item))) {
+      warnings.push({ reason: "Your custom intolerance", word: item });
+    }
+  }
+
   // The product is safe only if we found no problems
-  return { isSafe: problems.length === 0, problems: problems };
+  return { isSafe: problems.length === 0, problems: problems, warnings: warnings };
 }
 
 export default checkProduct;
